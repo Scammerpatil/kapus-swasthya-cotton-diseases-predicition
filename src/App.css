@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: all;
+}
+
+.skiptranslate span {
+  display: none;
+}
+
+body>.skiptranslate {
+  display: none !important;
+}
+
+body {
+  margin-top: 0px !important;
+}
