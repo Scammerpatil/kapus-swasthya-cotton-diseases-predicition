@@ -66,7 +66,6 @@ router.get("/get-user", async (req, res) => {
 router.put("/update", async (req, res) => {
   try {
     const { editUser } = req.body;
-    console.log("Updating user:", editUser);
     const user = await UserModel.findByIdAndUpdate(editUser.id, editUser, {
       new: true,
     });

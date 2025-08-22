@@ -22,6 +22,10 @@ const User = new mongoose.Schema({
     type: String,
     required: true,
   },
+  isBlocked: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 export default mongoose.model("User", User);

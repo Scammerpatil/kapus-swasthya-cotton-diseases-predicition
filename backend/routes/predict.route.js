@@ -47,7 +47,7 @@ router.post("/predict", upload.single("file"), async (req, res) => {
     const filePath = `/${folderName}/${fileName}`;
     try {
       const { stdout } = await execAsync(
-        `python python/predict.py ../public${filePath}`
+        `py -3.10 python/predict.py ../public${filePath}`
       );
       if (!stdout) {
         return res.status(500).json({ message: "Prediction failed" });

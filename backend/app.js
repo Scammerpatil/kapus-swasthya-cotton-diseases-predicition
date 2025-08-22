@@ -7,6 +7,7 @@ import auth from "./routes/auth.routes.js";
 import helper from "./routes/helper.route.js";
 import predict from "./routes/predict.route.js";
 import chatbot from "./routes/chatbot.routes.js";
+import admin from "./routes/admin.routes.js";
 import faq from "./routes/faq.route.js";
 
 const app = express();
@@ -32,6 +33,7 @@ app.use("/api/helper", helper);
 app.use("/api/predict", predict);
 app.use("/api/chat-bot", chatbot);
 app.use("/api/faq", faq);
+app.use("/api/admin", admin);
 
 // Start the server
 app.listen(process.env.PORT || 3000, () => {

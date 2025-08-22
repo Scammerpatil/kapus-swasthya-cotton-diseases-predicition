@@ -98,7 +98,7 @@ const DashboardComponent = () => {
   }
   return (
     <>
-      <div className="xl:max-w-7xl bg-base-100 drop-shadow-xl border border-base-content/20 w-full rounded-md px-6 py-8 space-y-8">
+      <div className="xl:max-w-7xl bg-base-100 drop-shadow-xl border border-base-content/20 w-full px-6 py-8 space-y-8">
         {/* Greeting Section */}
         <h1 className="text-center text-2xl sm:text-3xl font-semibold text-primary">
           👋 Hello {user?.name}, Welcome to your Dashboard

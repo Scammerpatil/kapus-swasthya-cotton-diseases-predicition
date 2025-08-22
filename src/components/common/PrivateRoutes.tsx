@@ -17,6 +17,9 @@ const PrivateRoutes = () => {
             withCredentials: true,
           }
         );
+        if (response.status === 200 && response.data.user.name === "Admin") {
+          setUser(response.data.user);
+        }
         if (response.status === 200 && response.data.user) {
           setUser(response.data.user);
         }

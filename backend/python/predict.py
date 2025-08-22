@@ -30,7 +30,7 @@ def predict(file_path):
     # Make prediction
     predictions = model.predict(img_array)
     predicted_class = CLASS_NAMES[np.argmax(predictions)]
-    confidence = np.max(predictions) * 100
+    confidence = float(np.max(predictions) * 100)
     
     return {
         "class": predicted_class,

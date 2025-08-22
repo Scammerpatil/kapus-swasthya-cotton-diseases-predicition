@@ -24,8 +24,11 @@ const Login = () => {
     toast.promise(response, {
       loading: "Signing in...",
       success: (data: AxiosResponse) => {
-        console.log(data);
-        navigate("/user/dashboard");
+        if (data.data.user.role === "admin") {
+          navigate("/admin/dashboard");
+        } else {
+          navigate("/user/dashboard");
+        }
         return data.data.message;
       },
       error: (err: any) => {

@@ -78,9 +78,42 @@ app.post("/signup", async (req, res) => {
 app.post("/login", async (req, res) => {
   const { formData } = req.body;
   try {
+    if (
+      formData.email === process.env.ADMIN_EMAIL &&
+      formData.password === process.env.ADMIN_PASSWORD
+    ) {
+      const token = jwt.sign(
+        {
+          id: process.env.ADMIN_ID,
+          email: formData.email,
+          name: "Admin",
+          role: "admin",
+        },
+        JWT_SECRET,
+        { expiresIn: "1d" }
+      );
+      res.cookie("token", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 60 * 60 * 1000,
+      });
+      return res.json({
+        message: "Login successful",
+        user: {
+          id: process.env.ADMIN_ID,
+          email: formData.email,
+          name: "Admin",
+          role: "admin",
+        },
+      });
+    }
     const existingUser = await UserModel.findOne({ email: formData.email });
     if (!existingUser) {
-      return res.json({ message: "User Not Found" }).json(404);
+      return res.status(404).json({ message: "User Not Found" });
+    }
+    if (existingUser.isBlocked) {
+      return res.status(403).json({ message: "User is blocked" });
     }
     const isPasswordValid = bcrypt.compareSync(
       formData.password,
@@ -93,6 +126,7 @@ app.post("/login", async (req, res) => {
       id: existingUser._id,
       email: existingUser.email,
       name: existingUser.name,
+      role: "user",
     };
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "1d" });
 
@@ -119,6 +153,19 @@ app.post("/login", async (req, res) => {
 
 app.get("/verify", verifyToken, async (req, res) => {
   try {
+    if (req.userId === process.env.ADMIN_ID) {
+      return res.json({
+        message: "User is admin",
+        user: {
+          id: process.env.ADMIN_ID,
+          email: process.env.ADMIN_EMAIL,
+          name: "Admin",
+          profileImage:
+            "https://cdn-icons-png.flaticon.com/512/9703/9703596.png",
+          role: "admin",
+        },
+      });
+    }
     const user = await UserModel.findById(req.userId, "-password");
     if (!user) {
       return res.status(404).json({ message: "User not found." });
