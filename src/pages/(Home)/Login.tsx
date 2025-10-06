@@ -4,12 +4,14 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/common/Header";
+import { IconEye, IconEyeOff } from "@tabler/icons-react";
 
 const Login = () => {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
+  const [visible, setVisible] = useState(false);
   const navigate = useNavigate();
   const handleSubmit = async () => {
     if (!formData.email || !formData.password) {
@@ -61,15 +63,28 @@ const Login = () => {
                   }}
                 />
 
-                <input
-                  type="Password"
-                  placeholder="Enter Your Password"
-                  className="input input-bordered input-primary w-full text-base-content placeholder:text-base-content/70"
-                  value={formData.password}
-                  onChange={(e) => {
-                    setFormData({ ...formData, password: e.target.value });
-                  }}
-                />
+                <div className="relative">
+                  <input
+                    type={visible ? "text" : "password"}
+                    name="password"
+                    value={formData.password}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        password: e.target.value,
+                      })
+                    }
+                    className="input input-primary w-full text-base-content placeholder:text-base-content/70"
+                    placeholder="Enter Password"
+                    required
+                  />
+                  <span
+                    className="absolute inset-y-0 right-3 flex items-center cursor-pointer text-base-content"
+                    onClick={() => setVisible(!visible)}
+                  >
+                    {visible ? <IconEyeOff size={20} /> : <IconEye size={20} />}
+                  </span>
+                </div>
                 <div className="flex flex-col md:flex-row gap-2 md:gap-4 justify-center items-center">
                   <button
                     className="btn btn-outline btn-primary btn-block max-w-[200px]"

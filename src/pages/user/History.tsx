@@ -4,6 +4,7 @@ import axios from "axios";
 import { useAuth } from "../../context/User";
 import predictionDetails from "../../utils/treatment.json";
 import toast from "react-hot-toast";
+import { IconDownload, IconTrash, IconView360 } from "@tabler/icons-react";
 
 export interface Prediction {
   _id: string;
@@ -33,6 +34,35 @@ const HistoryComponent = () => {
       console.error("Error fetching history:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDownload = (item: Prediction) => {
+    try {
+      const res = axios.get(
+        `${import.meta.env.VITE_SERVER_URL}/api/predict/download?item=${
+          item._id
+        }`,
+        {
+          responseType: "blob",
+        }
+      );
+      toast.promise(res, {
+        loading: "Preparing download...",
+        success: (response) => {
+          const url = window.URL.createObjectURL(new Blob([response.data]));
+          const link = document.createElement("a");
+          link.href = url;
+          link.setAttribute("download", `prediction_${item._id}.pdf`);
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          return "Download started";
+        },
+      });
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to download report");
     }
   };
 
@@ -82,14 +112,16 @@ const HistoryComponent = () => {
                         className="btn btn-primary"
                         onClick={() => setSelectedPrediction(item)}
                       >
+                        <IconView360 size={16} />
                         Details
                       </button>
                       <button
                         className="btn btn-secondary"
                         onClick={() => {
-                          toast("This function will be implemented soon.");
+                          handleDownload(item);
                         }}
                       >
+                        <IconDownload size={16} />
                         Download
                       </button>
                     </td>
@@ -110,6 +142,7 @@ const HistoryComponent = () => {
                           }
                         }}
                       >
+                        <IconTrash size={16} />
                         Delete
                       </button>
                     </td>

@@ -16,7 +16,8 @@ app.get("/", async (req, res) => {
       reply: `
         🌱 Namaste! 🙏  
         Welcome to Krishi Doctor — your AI-powered crop health assistant.  
-        I’m here to help you identify plant diseases, recommend treatments, and guide you on fertilizers suited for Indian farming conditions.  
+        I’m here to help you identify plant diseases, recommend treatments, and guide you on fertilizers
+        suited for Indian farming conditions.  
 
         Please tell me:
         - Your crop name  
@@ -52,8 +53,7 @@ app.post("/chat", async (req, res) => {
   `;
 
   try {
-    const model = openai.getGenerativeModel({ model: "gemini-1.5-flash" });
-    console.log(msg);
+    const model = openai.getGenerativeModel({ model: "gemini-2.5-flash" });
     const result = await model.generateContent(
       `${systemPrompt}\n\nUser: ${msg}`
     );

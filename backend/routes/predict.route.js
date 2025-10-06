@@ -4,8 +4,10 @@ import path from "path";
 import fs from "fs";
 import { exec } from "child_process";
 import { promisify } from "util";
+import puppeteer from "puppeteer"
 import UserModel from "../models/User.model.js";
 import Prediction from "../models/Predicition.model.js";
+import treatmentData from "../treatment.json" with { type: "json" };
 
 const router = express.Router();
 const execAsync = promisify(exec);
@@ -76,6 +78,97 @@ router.post("/predict", upload.single("file"), async (req, res) => {
     console.error("Error uploading image:", error);
     return res.status(500).json({ message: "Internal Server Error" });
   }
+});
+
+router.get("/download", async (req, res) => {
+  const { item } = req.query;
+  console.log(req)
+  if (!item) {
+    return res.status(400).json({ message: "Missing file path" });
+  }
+  const prediction = await Prediction.findOne({ _id: item });
+  if (!prediction) {
+    return res.status(404).json({ message: "Prediction not found" });
+  }
+  var predictionData = {
+    predictedDisease: prediction.predictedDisease,
+    confidence: prediction.confidence,
+    filePath: prediction.filePath,
+    cause_html: treatmentData[prediction.predictedDisease]?.cause_html || "No data available",
+    treatment_html: treatmentData[prediction.predictedDisease]?.remedies_html || "No data available",
+    fertilizer_html: treatmentData[prediction.predictedDisease]?.fertilizer_html || "No data available",
+    notes_html: treatmentData[prediction.predictedDisease]?.notes_html || "No data available",
+  };
+
+   const htmlContent = `
+  <html lang="en">
+
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Prediction Report</title>
+      <script src="https://cdn.tailwindcss.com"></script>
+      <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+      <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    </head>
+
+    <body class="px-8">
+      <div class="max-w-4xl mx-auto bg-base-100 p-6">
+        <h1 class="text-3xl font-semibold text-center mb-4">Disease Prediction Report: ${predictionData.predictedDisease}
+        </h1>
+        <div className="flex space-x-4 mb-4">
+          <img src=${req.headers.origin}${prediction.filePath} alt=${predictionData.predictedDisease}
+            className="w-20 h-20 object-cover rounded mx-auto" />
+          <div>
+            <p>
+              <strong>Disease:</strong>
+              ${predictionData.predictedDisease}
+            </p>
+            <p>
+              <strong>Confidence:</strong> ${predictionData.confidence}%
+            </p>
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <div class="rounded-lg">
+            ${predictionData.cause_html}
+          </div>
+        </div>
+        <div class="mb-2">
+          <div class="rounded-lg">
+            ${predictionData.treatment_html}
+          </div>
+        </div>
+        <div class="mb-2">
+          <div class="rounded-lg">
+            ${predictionData.fertilizer_html}
+          </div>
+        </div>
+        <div class="mb-2">
+          <div class="rounded-lg">
+            ${predictionData.notes_html}
+          </div>
+        </div>
+      </div>
+    </body>
+
+    </html>
+  `;
+  const browser = await puppeteer.launch();
+  const page = await browser.newPage();
+  await page.setContent(htmlContent, { waitUntil: 'domcontentloaded' });
+  await page.setViewport({ width: 1200, height: 800 });
+  const pdfBuffer = await page.pdf({
+    format: 'A4',
+    printBackground: true,
+  });
+  await browser.close();
+  const fileName = `${predictionData.predictedDisease}-report.pdf`;
+  res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+  res.setHeader('Content-Type', 'application/pdf');
+
+  res.send(pdfBuffer);
 });
 
 router.get("/history", async (req, res) => {
